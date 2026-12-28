@@ -161,7 +161,8 @@
 
   function safeNext(fallback) {
     const next = param('next');
-    return next && next.startsWith('/') && !next.startsWith('//') ? next : fallback;
+    // Only allow paths on this site ("//host" and "/\\host" would leave it)
+    return next && /^\/(?![\/\\])/.test(next) ? next : fallback;
   }
 
   function initAuthForms() {
