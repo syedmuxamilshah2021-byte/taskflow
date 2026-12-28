@@ -2,6 +2,8 @@
 
 Kanban task manager with user accounts: create, edit, move and track tasks across To Do, In Progress and Done.
 
+**Live demo:** https://syedmuxamilshah2021-byte.github.io/taskflow/
+
 ## Tech stack
 
 - **Backend:** Node.js, Express (REST API)
@@ -52,6 +54,12 @@ npm start
 ```
 
 Then open http://localhost:3000
+
+## GitHub Pages demo
+
+GitHub Pages only serves static files, so `docs/` holds a static build where the same API code runs in the browser and data is saved in `localStorage`. After changing the app, rebuild it with `npm run build:pages` and commit `docs/`.
+
+Pages settings: Deploy from a branch, branch `main`, folder `/docs`.
 
 ## Deploy (free) on Render
 
