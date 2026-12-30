@@ -1,1 +1,7 @@
-{"users": [], "sessions": [], "tasks": [], "messages": []}
+{
+  "users": [],
+  "sessions": [],
+  "tasks": [],
+  "messages": [],
+  "subscribers": []
+}
