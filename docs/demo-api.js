@@ -61,7 +61,7 @@
 
   define('db', function (require, module) {
     const KEY = 'taskflow:db';
-    const SEED = {"users":[],"sessions":[],"tasks":[],"messages":[]};
+    const SEED = {"users":[],"sessions":[],"tasks":[],"messages":[],"subscribers":[]};
     function db() {
       if (!cache) {
         try { cache = JSON.parse(localStorage.getItem(KEY)); } catch (e) { cache = null; }
@@ -172,6 +172,18 @@ function mountContact(app) {
     data.messages.unshift(msg);
     save();
     res.status(201).json({ ok: true, id: msg.id });
+  });
+
+  app.post('/api/newsletter', (req, res) => {
+    const email = clean((req.body || {}).email, 120).toLowerCase();
+    if (!isEmail(email)) return res.status(400).json({ error: 'Please enter a valid email' });
+    const data = db();
+    data.subscribers = data.subscribers || [];
+    if (!data.subscribers.some((s) => s.email === email)) {
+      data.subscribers.push({ email, createdAt: new Date().toISOString() });
+      save();
+    }
+    res.status(201).json({ ok: true });
   });
 
   app.get('/api/admin/messages', adminOnly, (req, res) => {

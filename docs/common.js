@@ -191,6 +191,22 @@
     }
   }
 
+  // Stock photo URL from an Unsplash photo id (falls back to a neutral image)
+  function img(id, w) {
+    if (!id) return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 3"><rect width="4" height="3" fill="#e5e7eb"/></svg>');
+    return 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&w=' + (w || 800) + '&q=75';
+  }
+
+  function icon(name) {
+    const d = (window.ICONS || {})[name];
+    return d ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>' : '';
+  }
+
+  function stars(n) {
+    return '<span class="stars js" aria-label="' + n + ' out of 5 stars">' +
+      Array.from({ length: 5 }, (_, i) => '<svg class="ic' + (i < n ? ' fill' : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (window.ICONS || {}).star + '</svg>').join('') + '</span>';
+  }
+
   // Navbar: mobile toggle + active link
   document.addEventListener('DOMContentLoaded', () => {
     const toggle = document.querySelector('.nav-toggle');
@@ -205,6 +221,32 @@
 
     initAuthForms();
 
+    // Header shadow on scroll
+    const siteNav = document.getElementById('siteNav');
+    const onScroll = () => siteNav && siteNav.classList.toggle('scrolled', window.scrollY > 10);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Scroll reveal for elements marked .reveal
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      }), { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+      setTimeout(() => document.querySelectorAll('.reveal:not(.in)').forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('in');
+      }), 1200);
+    } else {
+      document.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+    }
+
+    // Footer newsletter
+    handleForm(document.getElementById('newsletterForm'), async (data, form) => {
+      await api.post('/api/newsletter', data);
+      form.reset();
+      toast('Subscribed! Watch your inbox for offers.');
+    });
+
     // Shared contact form (present on contact pages)
     handleForm(document.getElementById('contactForm'), async (data, form) => {
       await api.post('/api/contact', data);
@@ -213,5 +255,5 @@
     });
   });
 
-  window.App = { api, store, toast, esc, money, param, fmtDate, handleForm, formToObject, adminPanel, isoDate, statCards, auth };
+  window.App = { api, store, toast, esc, money, param, fmtDate, handleForm, formToObject, adminPanel, isoDate, statCards, auth, img, icon, stars };
 })();
